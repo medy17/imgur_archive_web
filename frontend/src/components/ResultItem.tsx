@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import type { Result } from '../types';
 
 interface ResultItemProps {
     result: Result;
+    isExpanded: boolean;
+    onToggleExpand: () => void;
 }
 
-export function ResultItem({ result }: ResultItemProps) {
-    const [showPreview, setShowPreview] = useState(false);
-
+export function ResultItem({ result, isExpanded, onToggleExpand }: ResultItemProps) {
     const getTypeColor = (type?: string) => {
         if (!type) return 'text-zinc-500';
         if (type.includes('mp4')) return 'text-emerald-400 font-bold';
@@ -38,8 +37,8 @@ export function ResultItem({ result }: ResultItemProps) {
                     {formatType(result.type)}
                 </div>
                 <div className={`col-span-5 truncate ${result.status === 'loading' ? 'text-accent-500 font-bold flex items-center' :
-                    result.status === 'error' ? 'text-danger-500 text-[10px]' :
-                        'text-zinc-400'
+                        result.status === 'error' ? 'text-danger-500 text-[10px]' :
+                            'text-zinc-400'
                     }`}>
                     {result.status === 'loading' && (
                         <>
@@ -54,13 +53,13 @@ export function ResultItem({ result }: ResultItemProps) {
                 <div className="col-span-2 text-right flex justify-end gap-2">
                     {result.status === 'success' && (
                         <button
-                            onClick={() => setShowPreview(!showPreview)}
-                            className={`text-[10px] font-bold border px-3 py-1 transition-colors ${showPreview
-                                ? 'text-zinc-100 bg-zinc-700 border-zinc-700'
-                                : 'border-accent-500/50 text-accent-500 hover:bg-accent-500 hover:text-black'
+                            onClick={onToggleExpand}
+                            className={`text-[10px] font-bold border px-3 py-1 transition-colors ${isExpanded
+                                    ? 'text-zinc-100 bg-zinc-700 border-zinc-700'
+                                    : 'border-accent-500/50 text-accent-500 hover:bg-accent-500 hover:text-black'
                                 }`}
                         >
-                            {showPreview ? 'CLOSE' : 'PREVIEW'}
+                            {isExpanded ? 'CLOSE' : 'PREVIEW'}
                         </button>
                     )}
                     {result.status === 'error' && (
@@ -70,7 +69,7 @@ export function ResultItem({ result }: ResultItemProps) {
             </div>
 
             {/* Preview Box */}
-            {showPreview && result.archiveUrl && (
+            {isExpanded && result.archiveUrl && (
                 <div className="border-t border-zinc-800 bg-zinc-900/50 p-4">
                     <div className="flex flex-col items-center justify-center gap-2">
                         <div className="checkerboard max-w-full rounded shadow-lg overflow-hidden border border-zinc-700">
